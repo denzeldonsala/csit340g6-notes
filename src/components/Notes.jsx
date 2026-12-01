@@ -1,32 +1,16 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import NoteCard from "./NoteCard.jsx";
 
-const startingNotes = [
-  {
-    id: 1,
-    title: "Review map and filter",
-    body: "Redo the TodoMVC steps without looking at the guide",
-  },
-  {
-    id: 2,
-    title: "Prepare for the quiz",
-    body: "Practice writing one handler for many inputs.",
-  },
-];
+const API_URL = import.meta.env.VITE_API_URL;
 
 function Notes() {
-  const [notes, setNotes] = useState(() => {
-    const saved = localStorage.getItem("notes");
-    return saved ? JSON.parse(saved) : startingNotes;
-  });
+  const [notes, setNotes] = useState([]);
 
   const [formData, setFormData] = useState(() => {
-  const savedDraft = localStorage.getItem("draft");
+    const savedDraft = localStorage.getItem("draft");
 
-  return savedDraft
-    ? JSON.parse(savedDraft)
-    : { title: "", body: "" };
-});
+    return savedDraft ? JSON.parse(savedDraft) : { title: "", body: "" };
+  });
 
   const [search, setSearch] = useState("");
   const titleRef = useRef(null);
@@ -38,8 +22,14 @@ function Notes() {
     );
   }, [notes, search]);
   useEffect(() => {
-    localStorage.setItem("notes", JSON.stringify(notes));
-  }, [notes]);
+    async function loadNotes() {
+      const res = await fetch(API_URL + "/notes");
+      const data = await res.json();
+      setNotes(data);
+    }
+
+    loadNotes();
+  }, []);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -84,9 +74,9 @@ function Notes() {
     titleRef.current?.focus();
   }
 
-const handleDelete = useCallback((id) => {
-  setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
-}, []);
+  const handleDelete = useCallback((id) => {
+    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+  }, []);
 
   return (
     <div className="grid min-h-screen grid-cols-[420px_1fr]">
