@@ -35,7 +35,7 @@ function NoteCard({ id, title, body, onDelete }) {
       >
         {showBody ? "Show less" : "Show more"}
       </button>
-      +{" "}
+      {" "}
       <button
         type="button"
         onClick={() => onDelete(id)}
