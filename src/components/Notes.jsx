@@ -64,22 +64,30 @@ function Notes() {
     }));
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+async function handleSubmit(e) {
+  e.preventDefault();
 
-    const title = formData.title.trim();
-    const body = formData.body.trim();
+  const title = formData.title.trim();
+  const body = formData.body.trim();
 
-    if (title === "" || body === "") {
-      alert("Please enter both a title and a note.");
-      return;
+  if (!title || !body) {
+    return;
+  }
+
+  try {
+    const res = await fetch(API_URL + "/notes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title, body }),
+    });
+
+    if (!res.ok) {
+      throw new Error("The server answered " + res.status);
     }
 
-    const newNote = {
-      id: Date.now(),
-      title,
-      body,
-    };
+    const newNote = await res.json();
 
     setNotes((prevNotes) => [...prevNotes, newNote]);
 
@@ -87,8 +95,13 @@ function Notes() {
       title: "",
       body: "",
     });
+
+    setError("");
     titleRef.current?.focus();
+  } catch (err) {
+    setError(err.message);
   }
+}
 
   const handleDelete = useCallback((id) => {
     setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
